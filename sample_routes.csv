@@ -1,0 +1,5 @@
+sourceCenterId,destinationCenterId,cost,estimatedTravelTimeMinutes,departureTime,operatingDays,transportationType,notes
+3212f17c-3937-4fe6-bc58-d6abca8e34c6,75fd14d2-cb63-4ad3-b6d2-6437a0f2872e,300,,,,"Truck",Mumbai to Pune
+3212f17c-3937-4fe6-bc58-d6abca8e34c6,44741c8b-43d9-4090-a0e2-9089d96cf193,200,,,,"Truck",Mumbai to Surat
+75fd14d2-cb63-4ad3-b6d2-6437a0f2872e,c058c5f2-159f-45ec-855e-06519fbe643b,350,,,,"Truck",Pune to Ahmedabad
+75fd14d2-cb63-4ad3-b6d2-6437a0f2872e,e48045e8-bd03-4a19-8637-92c205da788e,600,,,,"Truck",Pune to Jaipur

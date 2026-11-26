@@ -1,0 +1,7 @@
+sourceCenterId,destinationCenterId,cost,estimatedTravelTimeMinutes,departureTime,operatingDays,transportationType,notes
+Hub A - Mumbai,Center B - Pune,300,360,08:30,"MONDAY;WEDNESDAY;FRIDAY",Truck,Mumbai to Pune
+Hub A - Mumbai,Center C - Surat,200,240,09:00,"MONDAY;TUESDAY;WEDNESDAY;THURSDAY;FRIDAY",Truck,Mumbai to Surat
+Center B - Pune,Center D - Ahmedabad,350,420,10:00,"MONDAY;WEDNESDAY;FRIDAY",Truck,Pune to Ahmedabad
+Center B - Pune,Destination E - Jaipur,600,720,11:00,"MONDAY;TUESDAY;THURSDAY",Truck,Pune to Jaipur
+Center C - Surat,Center D - Ahmedabad,300,300,09:30,"MONDAY;TUESDAY;WEDNESDAY;THURSDAY;FRIDAY",Truck,Surat to Ahmedabad
+Center D - Ahmedabad,Destination E - Jaipur,200,240,12:00,"MONDAY;WEDNESDAY;FRIDAY",Truck,Ahmedabad to Jaipur

@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f7fb">
+  <title>E-Commerce Delivery Route Cost Minimizer</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="/styles.css?v=25">
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/cytoscape@3.30.4/dist/cytoscape.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
+  <script src="/app.js?v=25" defer></script>
+  <script src="/auth.js?v=3" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="/" aria-label="E-Commerce Delivery Route Cost Minimizer home">
+        <span class="brand-mark" aria-hidden="true">R</span>
+        <span>E-Commerce<span class="brand-light"> Route Optimizer</span></span>
+      </a>
+      <p class="sidebar-label">WORKSPACE</p>
+      <nav aria-label="Main navigation">
+        <button class="nav-link" data-page="dashboard"><span aria-hidden="true">⌂</span> Dashboard</button>
+        <button class="nav-link" data-page="centers"><span aria-hidden="true">▦</span> Distribution centers</button>
+        <button class="nav-link" data-page="routes"><span aria-hidden="true">⇄</span> Transportation network</button>
+        <button class="nav-link" data-page="map"><span aria-hidden="true">◎</span> Interactive map</button>
+        <button class="nav-link active" data-page="optimizer" aria-current="page"><span aria-hidden="true">⌁</span> Route optimizer</button>
+        <button class="nav-link" data-page="visualization"><span aria-hidden="true">◫</span> Algorithm visualization</button>
+        <button class="nav-link" data-page="analytics"><span aria-hidden="true">▥</span> Analytics</button>
+        <button class="nav-link" data-page="history"><span aria-hidden="true">◷</span> Route history</button>
+        <button class="nav-link" data-page="settings"><span aria-hidden="true">⚙</span> Settings</button>
+      </nav>
+      <div class="sidebar-footer">
+        <span class="status-dot"></span>
+        <span>Algorithm workspace</span>
+      </div>
+    </aside>
+
+    <main id="optimizer" class="main-content">
+      <header class="topbar">
+        <div class="breadcrumbs">Workspace <span>/</span> Route optimizer</div>
+        <div class="topbar-actions">
+          <label class="topbar-search" aria-label="Search the application">
+            <span aria-hidden="true">⌕</span>
+            <input id="global-search" type="search" placeholder="Search workspace">
+          </label>
+          <span id="auth-status" class="project-badge"><span class="status-dot"></span> Guest</span>
+          <button id="undo-network" class="secondary-button compact-button" type="button" data-admin-only hidden disabled>Undo</button>
+          <button id="redo-network" class="secondary-button compact-button" type="button" data-admin-only hidden disabled>Redo</button>
+          <div class="notification-anchor">
+            <button id="notification-toggle" class="secondary-button compact-button" type="button" aria-expanded="false" aria-controls="notification-panel">
+              Notifications <span id="notification-count" class="notification-count">0</span>
+            </button>
+            <section id="notification-panel" class="notification-panel" aria-label="Recent notifications" hidden>
+              <div class="notification-heading">
+                <strong>Recent activity</strong>
+                <button id="clear-notifications" class="text-button" type="button">Clear</button>
+              </div>
+              <ul id="notification-list" class="notification-list"></ul>
+              <p id="notification-empty" class="field-hint">No recent notifications.</p>
+            </section>
+          </div>
+          <button id="auth-button" class="secondary-button compact-button" type="button">Admin login</button>
+        </div>
+      </header>
+      <div id="auth-dialog" class="auth-dialog" role="dialog" aria-modal="true" aria-labelledby="auth-title" hidden>
+        <div class="auth-card">
+          <div class="auth-brand"><span class="brand-mark" aria-hidden="true">R</span><span>Route<span class="brand-light">wise</span></span></div>
+          <p class="eyebrow">FIREBASE ACCOUNT</p>
+          <h2 id="auth-title">Sign in</h2>
+          <form id="auth-form">
+            <label class="field-label" for="auth-name">Display name</label>
+            <input id="auth-name" class="auth-input" type="text" autocomplete="name" placeholder="Your name">
+            <label class="field-label" for="auth-email">Email</label>
+            <input id="auth-email" class="auth-input" type="email" autocomplete="email" required>
+            <label class="field-label" for="auth-password">Password</label>
+            <input id="auth-password" class="auth-input" type="password" autocomplete="current-password" minlength="6" required>
+            <p id="auth-error" class="auth-error" role="alert" hidden></p>
+            <button id="auth-submit" class="primary-button" type="submit">Sign in</button>
+          </form>
+          <button id="auth-mode-button" class="text-button auth-mode-button" type="button">Create a new account</button>
+          <button id="auth-close" class="text-button auth-guest-button" type="button">Continue as guest</button>
+        </div>
+      </div>
+
+      <section class="page-heading">
+        <div>
+          <p class="eyebrow">DELIVERY NETWORK</p>
+          <h1>Find your lowest-cost route</h1>
+          <p class="subtitle">Run the dynamic programming optimizer on a staged distribution network.</p>
+        </div>
+        <div class="algorithm-badge"><span aria-hidden="true">✳</span> Dynamic programming</div>
+      </section>
+
+      <section class="notice" role="note">
+        <span class="notice-icon" aria-hidden="true">i</span>
+        <p><strong>How this works</strong><br>Enter the network as stages and directed routes. Each route must point to a later stage; stages may be skipped.</p>
+      </section>
+
+      <div class="workspace-grid">
+        <section class="card input-card" aria-labelledby="network-title">
+          <div class="card-heading">
+            <div>
+              <p class="eyebrow">INPUT</p>
+              <h2 id="network-title">Network configuration</h2>
+            </div>
+            <div class="network-header-actions">
+              <button id="clear-network" class="text-button" type="button">Clear</button>
+              <button id="load-example" class="text-button" type="button">Load sample A–E</button>
+            </div>
+          </div>
+          <div class="saved-network-controls">
+            <p class="eyebrow">MANAGED NETWORK</p>
+            <div class="saved-network-fields">
+              <label class="field-label" for="saved-source">Starting center
+                <select id="saved-source" class="saved-network-select"></select>
+              </label>
+              <label class="field-label" for="saved-destination">Destination center
+                <select id="saved-destination" class="saved-network-select"></select>
+              </label>
+            </div>
+            <button id="calculate-saved-network" class="secondary-button saved-network-button" type="button" data-admin-only hidden>Optimize saved network</button>
+            <div class="network-management-actions">
+              <button id="manage-centers" class="secondary-button compact-button" type="button">Manage centers</button>
+              <button id="manage-routes" class="secondary-button compact-button" type="button">Manage connections</button>
+            </div>
+            <button id="compare-routes" class="text-button compare-routes-button" type="button">Compare alternative routes</button>
+            <p id="saved-network-error" class="auth-error" role="alert" hidden></p>
+            <div id="route-comparison" class="route-comparison" hidden></div>
+          </div>
+          <div class="input-mode-heading">
+            <p class="card-description">Manual calculation: enter stages, add directed connections with costs, select source and destination, then calculate.</p>
+            <button id="toggle-json-input" class="text-button" type="button" aria-pressed="false">Use JSON editor</button>
+          </div>
+          <div id="guided-network-input" class="guided-network-input">
+            <label class="field-label" for="guided-stages">Stages and locations</label>
+            <textarea id="guided-stages" class="guided-stages-input" aria-describedby="guided-stages-help" placeholder="Hub A&#10;Warehouse B, Warehouse C&#10;Destination D"></textarea>
+            <p id="guided-stages-help" class="field-hint">Enter one stage per line. Separate locations in the same stage with commas.</p>
+            <div class="saved-network-fields guided-endpoints">
+              <label class="field-label" for="guided-source">Starting location
+                <select id="guided-source" class="saved-network-select"></select>
+              </label>
+              <label class="field-label" for="guided-destination">Destination location
+                <select id="guided-destination" class="saved-network-select"></select>
+              </label>
+            </div>
+            <div class="guided-routes-heading">
+              <span class="field-label">Routes and costs</span>
+              <button id="add-guided-route" class="text-button" type="button">+ Add route</button>
+            </div>
+            <div id="guided-routes" class="guided-routes"></div>
+          </div>
+          <div id="advanced-json-input" hidden>
+            <label class="field-label" for="network-input">Stages, locations and route costs (JSON)</label>
+            <textarea id="network-input" spellcheck="false" aria-describedby="json-help"></textarea>
+            <p id="json-help" class="field-hint">Stages are arrays of locations; each route connects a location to a later stage.</p>
+          </div>
+          <button id="calculate-button" class="primary-button" type="button">
+            <span class="button-icon" aria-hidden="true">⌁</span>
+            <span>Calculate optimal route</span>
+          </button>
+          <p id="privacy-note" class="privacy-note"><span aria-hidden="true">◈</span> Manual-input calculations are not saved. Saved-network optimizations are recorded in route history.</p>
+        </section>
+
+        <section class="card results-card" aria-labelledby="results-title" aria-live="polite">
+          <div class="card-heading">
+            <div>
+              <p class="eyebrow">RESULT</p>
+              <h2 id="results-title">Optimization result</h2>
+            </div>
+            <div class="result-actions">
+              <button id="export-result" class="secondary-button compact-button" type="button" disabled>Export CSV</button>
+              <button id="view-result-on-map" class="secondary-button compact-button" type="button" hidden>View on map</button>
+              <span id="result-badge" class="result-badge">Awaiting calculation</span>
+            </div>
+          </div>
+          <div id="empty-state" class="empty-state">
+            <div class="empty-illustration" aria-hidden="true">
+              <span class="illustration-node node-one"></span>
+              <span class="illustration-node node-two"></span>
+              <span class="illustration-node node-three"></span>
+              <span class="illustration-node node-four"></span>
+              <span class="illustration-line line-one"></span>
+              <span class="illustration-line line-two"></span>
+              <span class="illustration-line line-three"></span>
+            </div>
+            <h3>Your result will appear here</h3>
+            <p>Run a calculation to see the minimum cost, chosen route and DP table.</p>
+          </div>
+          <div id="error-state" class="error-state" role="alert" hidden></div>
+          <div id="result-content" hidden>
+            <div class="cost-panel">
+              <span class="metric-label">MINIMUM TRANSPORTATION COST</span>
+              <div class="cost-value"><span id="minimum-cost">—</span><span class="currency-label">cost units</span></div>
+              <span id="algorithm-name" class="algorithm-name"></span>
+            </div>
+            <div class="route-section">
+              <div class="section-title-row">
+                <h3>Optimal route</h3>
+                <span id="edge-count" class="muted-label"></span>
+              </div>
+              <div id="route-path" class="route-path"></div>
+            </div>
+            <div class="table-section">
+              <div class="section-title-row">
+                <h3>Dynamic programming table</h3>
+                <span id="execution-time" class="muted-label"></span>
+              </div>
+              <div class="table-scroll">
+                <table>
+                  <thead>
+                    <tr><th>Stage</th><th>Location</th><th>Minimum remaining cost</th><th>Next location</th></tr>
+                  </thead>
+                  <tbody id="dp-table-body"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+      <section id="page-view" class="page-view" hidden></section>
+      <footer class="page-footer">E-Commerce Delivery Route Cost Minimizer</footer>
+    </main>
+  </div>
+  <div id="toast-host" class="toast-host" aria-live="polite" aria-atomic="true"></div>
+</body>
+</html>

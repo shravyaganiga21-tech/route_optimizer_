@@ -1,0 +1,6 @@
+name,city,type,latitude,longitude,stage,capacity,status,description
+Hub A - Mumbai,Mumbai,Main Warehouse,19.0760,72.8777,1,1000,Active,Starting hub
+Center B - Pune,Pune,Local Warehouse,18.5204,73.8567,2,1000,Active,Stage 2 alternative
+Center C - Surat,Surat,Local Warehouse,21.1702,72.8311,2,1000,Active,Stage 2 alternative
+Center D - Ahmedabad,Ahmedabad,Regional Distribution Center,23.0225,72.5714,3,1000,Active,Stage 3 transfer center
+Destination E - Jaipur,Jaipur,Destination Center,26.9124,75.7873,4,1000,Active,Final destination
